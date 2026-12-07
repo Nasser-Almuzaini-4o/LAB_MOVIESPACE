@@ -1,0 +1,151 @@
+from django.db.models import F
+from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_POST
+
+from .forms import EditMovieForm, MovieForm, ReviewForm
+from .models import Movie, MovieImage
+
+
+def movie_list(request):
+    movies = Movie.objects.prefetch_related("movie_categories")
+    query = request.GET.get("q", "").strip()
+    selected_categories = request.GET.getlist("category")
+    age_rating = request.GET.get("age_rating", "")
+    sort_order = request.GET.get("sort", "newest")
+    sortings = {
+        "newest": ("-release_year", "title"),
+        "oldest": ("release_year", "title"),
+        "rating_high": (F("rating").desc(nulls_last=True), "-release_year", "title"),
+        "rating_low": (F("rating").asc(nulls_last=True), "-release_year", "title"),
+    }
+    if sort_order not in sortings:
+        sort_order = "newest"
+
+    if query:
+        movies = movies.filter(title__icontains=query)
+    selected_categories = [
+        category
+        for category in selected_categories
+        if category in Movie.Category.values
+    ]
+    if selected_categories:
+        movies = movies.filter(
+            movie_categories__category__in=selected_categories
+        ).distinct()
+    if age_rating in Movie.AgeRating.values:
+        movies = movies.filter(age_rating=age_rating)
+    else:
+        age_rating = ""
+    movies = movies.order_by(*sortings[sort_order])
+
+    return render(
+        request,
+        "movies/movie_list.html",
+        {
+            "movies": movies,
+            "query": query,
+            "selected_categories": selected_categories,
+            "selected_age_rating": age_rating,
+            "selected_sort": sort_order,
+            "sort_options": (
+                ("newest", "Newest"),
+                ("oldest", "Oldest"),
+                ("rating_high", "Highest rated"),
+                ("rating_low", "Lowest rated"),
+            ),
+            "categories": Movie.Category.choices,
+            "age_ratings": Movie.AgeRating.choices,
+        },
+    )
+
+
+def movie_detail(request, pk):
+    movie = get_object_or_404(
+        Movie.objects.prefetch_related("cast", "gallery", "movie_categories"),
+        pk=pk,
+    )
+    review_form = ReviewForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and review_form.is_valid():
+        review = review_form.save(commit=False)
+        review.movie = movie
+        review.save()
+        return redirect("movie_detail", pk=movie.pk)
+    return render(
+        request,
+        "movies/movie_detail.html",
+        {
+            "movie": movie,
+            "reviews": movie.reviews.all(),
+            "review_form": review_form,
+        },
+    )
+
+
+def movie_create(request):
+    form = MovieForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+    )
+    if request.method == "POST" and form.is_valid():
+        movie = form.save()
+        return redirect("movie_detail", pk=movie.pk)
+    return render(
+        request,
+        "movies/movie_form.html",
+        {"form": form, "page_title": "Add a movie", "submit_label": "Create movie"},
+    )
+
+
+def movie_update(request, pk):
+    movie = get_object_or_404(Movie, pk=pk)
+    form = EditMovieForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+        instance=movie,
+    )
+    if request.method == "POST" and form.is_valid():
+        movie = form.save()
+        gallery_images = form.cleaned_data["gallery_images"]
+        for image in gallery_images:
+            MovieImage.objects.create(movie=movie, image=image)
+        if gallery_images:
+            return redirect("movie_update", pk=movie.pk)
+        return redirect("movie_detail", pk=movie.pk)
+    return render(
+        request,
+        "movies/movie_form.html",
+        {
+            "form": form,
+            "movie": movie,
+            "page_title": "Edit movie",
+            "submit_label": "Save changes",
+        },
+    )
+
+
+def movie_delete(request, pk):
+    movie = get_object_or_404(Movie, pk=pk)
+    if request.method == "POST":
+        movie.delete()
+        return redirect("movie_list")
+    return render(
+        request,
+        "movies/confirm_delete.html",
+        {
+            "item": movie,
+            "item_type": "movie",
+            "cancel_url": "movie_detail",
+            "cancel_pk": movie.pk,
+        },
+    )
+
+
+@require_POST
+def gallery_image_delete(request, movie_pk, image_pk):
+    movie = get_object_or_404(Movie, pk=movie_pk)
+    image = get_object_or_404(MovieImage, pk=image_pk, movie=movie)
+    image.image.delete(save=False)
+    image.delete()
+    return HttpResponseRedirect(reverse("movie_update", args=[movie.pk]))
