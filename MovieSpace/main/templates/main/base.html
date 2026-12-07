@@ -36,6 +36,11 @@
       </div>
     </div>
   </header>
+  {% if messages %}
+    <div class="message-stack" aria-live="polite">
+      {% for message in messages %}<div class="site-message site-message-{{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
   <main class="page-shell">{% block content %}{% endblock %}</main>
   <footer class="site-footer">
     <div class="footer-inner">

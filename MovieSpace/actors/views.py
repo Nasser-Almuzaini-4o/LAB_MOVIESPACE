@@ -1,5 +1,9 @@
-from django.db.models import Count
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Avg, Count, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
+
+from movies.models import Movie
 
 from .forms import ActorForm
 from .models import Actor
@@ -7,15 +11,36 @@ from .models import Actor
 
 def actor_list(request):
     query = request.GET.get("q", "").strip()
-    actors = Actor.objects.annotate(movie_count=Count("movies", distinct=True))
+    actors = Actor.objects.annotate(movie_count=Count("movies", distinct=True)).order_by(
+        "name"
+    )
     if query:
         actors = actors.filter(name__icontains=query)
-    return render(request, "actors/actor_list.html", {"actors": actors, "query": query})
+    page_obj = Paginator(actors, 6).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "actors/actor_list.html",
+        {
+            "actors": page_obj.object_list,
+            "page_obj": page_obj,
+            "page_range": page_obj.paginator.get_elided_page_range(
+                page_obj.number, on_each_side=1, on_ends=1
+            ),
+            "query": query,
+        },
+    )
 
 
 def actor_detail(request, pk):
     actor = get_object_or_404(
-        Actor.objects.prefetch_related("movies__movie_categories"),
+        Actor.objects.prefetch_related(
+            Prefetch(
+                "movies",
+                queryset=Movie.objects.prefetch_related("movie_categories").annotate(
+                    average_review_score=Avg("reviews__score")
+                ),
+            ),
+        ),
         pk=pk,
     )
     return render(request, "actors/actor_detail.html", {"actor": actor})
@@ -28,6 +53,7 @@ def actor_create(request):
     )
     if request.method == "POST" and form.is_valid():
         actor = form.save()
+        messages.success(request, f"“{actor.name}” was added to the cast.")
         return redirect("actor_detail", pk=actor.pk)
     return render(
         request,
@@ -45,6 +71,7 @@ def actor_update(request, pk):
     )
     if request.method == "POST" and form.is_valid():
         actor = form.save()
+        messages.success(request, f"Changes to “{actor.name}” were saved.")
         return redirect("actor_detail", pk=actor.pk)
     return render(
         request,
@@ -61,7 +88,9 @@ def actor_update(request, pk):
 def actor_delete(request, pk):
     actor = get_object_or_404(Actor, pk=pk)
     if request.method == "POST":
+        name = actor.name
         actor.delete()
+        messages.success(request, f"“{name}” was deleted from the cast.")
         return redirect("actor_list")
     return render(
         request,

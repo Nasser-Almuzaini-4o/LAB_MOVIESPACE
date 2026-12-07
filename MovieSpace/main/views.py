@@ -1,4 +1,4 @@
-from django.db.models import Count
+from django.db.models import Avg, Count
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -9,7 +9,9 @@ from movies.models import Movie, Review
 
 
 def home(request):
-    movies = Movie.objects.prefetch_related("movie_categories")[:4]
+    movies = Movie.objects.prefetch_related("movie_categories").annotate(
+        average_review_score=Avg("reviews__score")
+    )[:4]
     actors = Actor.objects.annotate(
         movie_count=Count("movies", distinct=True)
     ).order_by("-movie_count", "name")[:6]

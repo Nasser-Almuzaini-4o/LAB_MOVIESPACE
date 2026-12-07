@@ -8,6 +8,7 @@
     <span class="eyebrow">{{ movie.get_category_display }} <i>·</i> {{ movie.get_age_rating_display }}</span>
     <h1>{{ movie.title }}<span class="headline-period">.</span></h1>
     <div class="detail-meta"><span>{{ movie.release_year }}</span><span class="meta-divider"></span><span>{{ movie.get_age_rating_display }} age rating</span>{% if movie.rating != None %}<span class="meta-divider"></span><span class="detail-score">{{ movie.rating|floatformat:1 }} <small>/ 10</small></span>{% endif %}</div>
+    <div class="audience-rating"><span class="eyebrow">AUDIENCE RATING</span>{% if movie.average_review_score != None %}<strong>{{ movie.average_review_score|floatformat:1 }} <small>/ 5</small></strong><span>Average from {{ reviews|length }} {% if reviews|length == 1 %}review{% else %}reviews{% endif %}</span>{% else %}<span>No reviews yet</span>{% endif %}</div>
     <p class="detail-description">{{ movie.description|linebreaksbr }}</p>
     <div class="detail-cast">
       <div class="subheading-row"><h2>Cast</h2><a href="{% url 'movie_update' movie.pk %}" class="subtle-link">Edit cast</a></div>

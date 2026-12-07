@@ -20,10 +20,11 @@
     {% if query or selected_categories or selected_age_rating or selected_sort != "newest" %}<a class="reset-link" href="{% url 'movie_list' %}">Reset</a>{% endif %}
   </div>
 </form>
-<div class="results-line"><span>{{ movies|length }} {% if movies|length == 1 %}movie{% else %}movies{% endif %}</span>{% if query %}<span>matching “{{ query }}”</span>{% endif %}</div>
+<div class="results-line"><span>{{ page_obj.paginator.count }} {% if page_obj.paginator.count == 1 %}movie{% else %}movies{% endif %}</span>{% if query %}<span>matching “{{ query }}”</span>{% endif %}</div>
 {% if movies %}
   <div class="movie-grid">{% for movie in movies %}{% include "movies/partials/movie_card.html" with movie=movie %}{% endfor %}</div>
+  {% include "main/partials/pagination.html" %}
 {% else %}
-  <div class="empty-state compact-empty"><span class="empty-icon">⌕</span><h3>No movies found</h3><p>Try a different title or adjust your filters.</p>{% if query or selected_categories or selected_age_rating %}<a class="button button-secondary" href="{% url 'movie_list' %}">Clear filters</a>{% else %}<a class="button button-primary" href="{% url 'movie_create' %}">Add the first movie</a>{% endif %}</div>
+  <div class="empty-state compact-empty"><span class="empty-icon">⌕</span><h3>No movies found</h3><p>Try a different title or adjust your filters.</p>{% if query or selected_categories or selected_age_rating or selected_sort != "newest" %}<a class="button button-secondary" href="{% url 'movie_list' %}">Clear filters</a>{% else %}<a class="button button-primary" href="{% url 'movie_create' %}">Add the first movie</a>{% endif %}</div>
 {% endif %}
 {% endblock %}

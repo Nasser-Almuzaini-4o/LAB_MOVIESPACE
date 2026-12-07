@@ -70,6 +70,10 @@ h1, h2, h3, p { margin-top: 0; }
 .theme-glyph { width: 12px; height: 12px; border: 1px solid var(--accent); border-radius: 50%; }
 .theme-toggle:hover { border-color: var(--border-strong); background: var(--surface-raised); color: var(--text); }
 .page-shell { min-height: calc(100vh - 163px); padding-top: 38px; padding-bottom: 92px; }
+.message-stack { display: grid; width: min(760px, calc(100% - 56px)); gap: 8px; margin: 18px auto 0; }
+.site-message { padding: 11px 15px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text); font-size: 12px; }
+.site-message-success { border-color: color-mix(in srgb, #36a269 40%, var(--border)); background: color-mix(in srgb, #36a269 9%, var(--surface)); }
+.site-message-error { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
 
 .button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 9px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600; transition: background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
 .button:hover { transform: translateY(-1px); }
@@ -136,6 +140,9 @@ h1, h2, h3, p { margin-top: 0; }
 .card-subtitle i { padding: 0 3px; color: var(--accent); font-style: normal; }
 .mini-score { flex-shrink: 0; color: var(--accent); font-size: 10px; font-weight: 600; }
 .mini-score small { color: var(--muted); font-size: 9px; font-weight: 400; }
+.movie-card-scores { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 3px; }
+.mini-review-score { color: var(--accent); font-size: 10px; font-weight: 600; white-space: nowrap; }
+.mini-review-score small { color: var(--muted); font-size: 8px; font-weight: 400; }
 
 .actor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .actor-card { position: relative; display: flex; min-width: 0; align-items: center; gap: 13px; padding: 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
@@ -196,6 +203,15 @@ h1, h2, h3, p { margin-top: 0; }
 .reset-link { align-self: center; padding: 0 5px; color: var(--muted); font-size: 10px; }
 .reset-link:hover { color: var(--accent); }
 .results-line { display: flex; justify-content: space-between; gap: 12px; margin: 19px 0 14px; color: var(--muted); font-size: 10px; }
+.pagination { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 34px; }
+.pagination-controls, .pagination-pages { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pagination-link { display: inline-flex; min-width: 40px; min-height: 38px; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-secondary); font-size: 11px; transition: border-color 150ms ease, color 150ms ease, background 150ms ease; }
+.pagination-link[href]:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--text); }
+.pagination-link.is-disabled { opacity: .45; }
+.pagination-number { min-width: 38px; padding: 0; }
+.pagination-number.is-current { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); font-weight: 600; }
+.pagination-ellipsis { padding: 0 3px; color: var(--muted); }
+.pagination-status { color: var(--muted); font-size: 10px; }
 .actor-search-panel .search-field { max-width: 470px; }
 .actor-list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .compact-empty { min-height: 220px; }
@@ -215,6 +231,10 @@ h1, h2, h3, p { margin-top: 0; }
 .meta-divider { width: 3px; height: 3px; background: var(--accent); }
 .detail-score { color: var(--accent); font-weight: 600; }
 .detail-score small { color: var(--muted); font-weight: 400; }
+.audience-rating { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; margin-top: 17px; }
+.audience-rating .eyebrow { font-size: 8px; }
+.audience-rating strong { color: var(--accent); font-size: 18px; font-weight: 600; }
+.audience-rating strong small, .audience-rating > span:last-child { color: var(--muted); font-size: 10px; font-weight: 400; }
 .detail-description { max-width: 660px; margin: 22px 0 26px; color: var(--text-secondary); font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.85; white-space: pre-line; }
 .subheading-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .subheading-row h2 { margin: 0 0 11px; font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-weight: 400; }
@@ -332,6 +352,7 @@ input[type="file"].form-control { padding: 8px; color: var(--muted); }
 
 @media (max-width: 580px) {
   .nav-wrap, .page-shell, .footer-inner { width: calc(100% - 32px); }
+  .message-stack { width: calc(100% - 32px); }
   .nav-wrap { min-height: 66px; flex-wrap: wrap; gap: 0 12px; }
   .brand { gap: 7px; }
   .brand-mark { width: 31px; height: 31px; }
@@ -365,6 +386,8 @@ input[type="file"].form-control { padding: 8px; color: var(--muted); }
   .movie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
   .movie-card-info { padding-top: 8px; }
   .card-title { font-size: 13px; }
+  .mini-review-score { font-size: 9px; }
+  .mini-review-score small { font-size: 7px; }
   .actor-grid, .actor-list-grid, .review-grid { grid-template-columns: 1fr; }
   .actor-card { padding: 10px; }
   .review-card { padding: 14px; }
@@ -390,6 +413,10 @@ input[type="file"].form-control { padding: 8px; color: var(--muted); }
   .detail-copy { padding-top: 0; }
   .detail-copy h1, .profile-copy h1 { font-size: 38px; }
   .detail-description { margin: 16px 0 21px; font-size: 13px; }
+  .pagination-controls, .pagination-pages { gap: 2px; }
+  .pagination-link { min-width: 32px; min-height: 35px; padding-inline: 6px; font-size: 10px; }
+  .pagination-label { display: none; }
+  .pagination-number { min-width: 30px; padding-inline: 0; }
   .cast-person { min-width: 0; flex-basis: 100%; }
   .detail-gallery, .review-detail-section { margin-top: 44px; }
   .gallery-grid { grid-auto-columns: minmax(230px, 78%); }
