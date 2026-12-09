@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db.models import Avg, F
 from django.http import HttpResponseRedirect
@@ -6,8 +7,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from main.decorators import staff_required
+
 from .forms import EditMovieForm, MovieForm, ReviewForm
-from .models import Movie, MovieCategory, MovieImage
+from .models import Movie, MovieCategory, MovieImage, Review
 
 
 def movie_list(request):
@@ -79,23 +82,30 @@ def movie_detail(request, pk):
         pk=pk,
     )
     review_form = ReviewForm(request.POST if request.method == "POST" else None)
-    if request.method == "POST" and review_form.is_valid():
-        review = review_form.save(commit=False)
-        review.movie = movie
-        review.save()
-        messages.success(request, f"Your review for “{movie.title}” was added.")
-        return redirect("movie_detail", pk=movie.pk)
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect_to_login(
+                request.get_full_path(), login_url=reverse("login")
+            )
+        if review_form.is_valid():
+            review = review_form.save(commit=False)
+            review.movie = movie
+            review.author = request.user
+            review.save()
+            messages.success(request, f"Your review for “{movie.title}” was added.")
+            return redirect("movie_detail", pk=movie.pk)
     return render(
         request,
         "movies/movie_detail.html",
         {
             "movie": movie,
-            "reviews": movie.reviews.all(),
+            "reviews": movie.reviews.select_related("author").all(),
             "review_form": review_form,
         },
     )
 
 
+@staff_required
 def movie_create(request):
     form = MovieForm(
         request.POST if request.method == "POST" else None,
@@ -112,6 +122,7 @@ def movie_create(request):
     )
 
 
+@staff_required
 def movie_update(request, pk):
     movie = get_object_or_404(Movie, pk=pk)
     form = EditMovieForm(
@@ -141,6 +152,7 @@ def movie_update(request, pk):
     )
 
 
+@staff_required
 def movie_delete(request, pk):
     movie = get_object_or_404(Movie, pk=pk)
     if request.method == "POST":
@@ -161,6 +173,17 @@ def movie_delete(request, pk):
 
 
 @require_POST
+@staff_required
+def review_delete(request, review_pk):
+    review = get_object_or_404(Review.objects.select_related("movie"), pk=review_pk)
+    movie = review.movie
+    review.delete()
+    messages.success(request, "Review was deleted.")
+    return redirect("movie_detail", pk=movie.pk)
+
+
+@require_POST
+@staff_required
 def gallery_image_delete(request, movie_pk, image_pk):
     movie = get_object_or_404(Movie, pk=movie_pk)
     image = get_object_or_404(MovieImage, pk=image_pk, movie=movie)

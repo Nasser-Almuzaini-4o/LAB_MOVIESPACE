@@ -3,6 +3,8 @@ from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 
+from main.decorators import staff_required
+
 from movies.models import Movie
 
 from .forms import ActorForm
@@ -46,6 +48,7 @@ def actor_detail(request, pk):
     return render(request, "actors/actor_detail.html", {"actor": actor})
 
 
+@staff_required
 def actor_create(request):
     form = ActorForm(
         request.POST if request.method == "POST" else None,
@@ -62,6 +65,7 @@ def actor_create(request):
     )
 
 
+@staff_required
 def actor_update(request, pk):
     actor = get_object_or_404(Actor, pk=pk)
     form = ActorForm(
@@ -85,6 +89,7 @@ def actor_update(request, pk):
     )
 
 
+@staff_required
 def actor_delete(request, pk):
     actor = get_object_or_404(Actor, pk=pk)
     if request.method == "POST":

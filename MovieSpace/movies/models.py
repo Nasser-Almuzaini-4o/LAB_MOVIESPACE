@@ -1,4 +1,5 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
+from django.conf import settings
 from django.db import models
 
 
@@ -86,6 +87,13 @@ class Review(models.Model):
         FIVE = 5, "5 / 5"
 
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE, related_name="reviews")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="movie_reviews",
+        null=True,
+        blank=True,
+    )
     text = models.TextField()
     score = models.PositiveSmallIntegerField(choices=Score.choices)
     created_at = models.DateTimeField(auto_now_add=True)

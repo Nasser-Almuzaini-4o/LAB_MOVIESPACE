@@ -65,6 +65,11 @@ h1, h2, h3, p { margin-top: 0; }
 .main-nav a:hover, .main-nav a.active { color: var(--text); }
 .main-nav a.active::after { position: absolute; right: 0; bottom: -28px; left: 0; height: 1px; background: var(--accent); content: ""; }
 .nav-actions { display: flex; align-items: center; gap: 18px; }
+.auth-nav-link { padding: 4px 0; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 11px; }
+.auth-nav-link:hover { color: var(--accent); }
+.logout-form { margin: 0; }
+.auth-user-name { max-width: 150px; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.auth-signup { min-height: 34px; padding-inline: 14px; }
 .theme-form { margin: 0; }
 .theme-toggle { display: flex; min-height: 34px; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--surface) 72%, transparent); color: var(--text-secondary); cursor: pointer; font-size: 11px; transition: background 150ms ease, border-color 150ms ease, color 150ms ease; }
 .theme-glyph { width: 12px; height: 12px; border: 1px solid var(--accent); border-radius: 50%; }
@@ -253,6 +258,14 @@ h1, h2, h3, p { margin-top: 0; }
 .gallery-grid a:hover img { transform: scale(1.025); }
 .heading-count { margin-left: 4px; color: var(--muted); font-family: "Avenir Next", Avenir, sans-serif; font-size: 12px; font-weight: 400; }
 .review-layout { display: grid; grid-template-columns: 1.4fr .8fr; align-items: start; gap: 18px; }
+.review-author { display: block; margin-top: 8px; color: var(--muted); font-size: 10px; }
+.review-delete-form { margin-top: 9px; }
+.review-delete-button { padding: 3px 0; border: 0; background: transparent; color: var(--danger); cursor: pointer; font-size: 10px; }
+.review-delete-button:hover { text-decoration: underline; }
+.review-signin { align-self: start; padding: 22px; }
+.review-signin h3 { margin: 7px 0; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 400; }
+.review-signin p { margin-bottom: 16px; color: var(--text-secondary); font-size: 11px; }
+.review-signin .hero-actions { gap: 7px; }
 .review-list { display: grid; gap: 9px; }
 .detail-review > p { margin: 12px 0 0; color: var(--text-secondary); font-family: Georgia, "Times New Roman", serif; font-size: 14px; white-space: pre-line; }
 .form-panel { padding: 21px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
@@ -271,6 +284,10 @@ input[type="file"].form-control { padding: 8px; color: var(--muted); }
 .field-error, .form-errors { color: var(--danger); font-size: 10px; }
 .has-error .form-control { border-color: var(--danger); }
 .form-page { max-width: 760px; margin: 32px auto 0; }
+.auth-form-page { max-width: 500px; }
+.auth-form-panel { grid-template-columns: 1fr; }
+.auth-alternate { margin: 0; color: var(--muted); font-size: 10px; }
+.auth-alternate a { color: var(--accent); }
 .form-intro { margin-bottom: 24px; }
 .form-intro h1 { margin: 8px 0; font-size: 42px; letter-spacing: -1.2px; }
 .form-intro p { margin-bottom: 0; font-size: 12px; }
@@ -333,7 +350,7 @@ input[type="file"].form-control { padding: 8px; color: var(--muted); }
   .nav-wrap, .page-shell, .footer-inner { width: min(100% - 40px, 700px); }
   .nav-wrap { gap: 16px; }
   .main-nav { gap: 19px; }
-  .nav-add > span:last-child { display: none; }
+  .auth-user-name { display: none; }
   .hero { min-height: 370px; grid-template-columns: 1.1fr .9fr; padding-inline: 5%; }
   .hero-art { transform: scale(.88); }
   .movie-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -361,6 +378,8 @@ input[type="file"].form-control { padding: 8px; color: var(--muted); }
   .main-nav { order: 3; width: 100%; justify-content: center; gap: 35px; padding: 0 0 11px; }
   .main-nav a.active::after { bottom: -12px; }
   .nav-actions { gap: 10px; }
+  .auth-nav-link { font-size: 10px; }
+  .auth-signup { min-height: 32px; padding-inline: 10px; }
   .theme-toggle { min-height: 33px; }
   .theme-label { display: none; }
   .nav-add { min-height: 32px; padding: 0 9px; }

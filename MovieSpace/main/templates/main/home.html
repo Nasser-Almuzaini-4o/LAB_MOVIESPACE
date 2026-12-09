@@ -34,7 +34,7 @@
   {% if movies %}
     <div class="movie-grid">{% for movie in movies %}{% include "movies/partials/movie_card.html" with movie=movie %}{% endfor %}</div>
   {% else %}
-    <div class="empty-state"><span class="empty-index">01</span><h3>Your collection starts here</h3><p>No movies have been added yet. Add the first one and make this space yours.</p><a class="button button-primary" href="{% url 'movie_create' %}">Add your first movie</a></div>
+    <div class="empty-state"><span class="empty-index">01</span><h3>Your collection starts here</h3><p>No movies have been added yet. Add the first one and make this space yours.</p>{% if user.is_staff or user.is_superuser %}<a class="button button-primary" href="{% url 'movie_create' %}">Add your first movie</a>{% endif %}</div>
   {% endif %}
 </section>
 
@@ -43,7 +43,7 @@
   {% if actors %}
     <div class="actor-grid">{% for actor in actors %}{% include "actors/partials/actor_card.html" with actor=actor %}{% endfor %}</div>
   {% else %}
-    <div class="empty-inline"><span class="empty-index">02</span><p>No actors yet. Add your favorites to start building the cast.</p><a href="{% url 'actor_create' %}">Add an actor →</a></div>
+    <div class="empty-inline"><span class="empty-index">02</span><p>No actors yet. Add your favorites to start building the cast.</p>{% if user.is_staff or user.is_superuser %}<a href="{% url 'actor_create' %}">Add an actor →</a>{% endif %}</div>
   {% endif %}
 </section>
 
@@ -55,6 +55,7 @@
         <div class="review-card-top"><span class="score-pill">{{ review.score }}<small> / 5</small></span><time>{{ review.created_at|date:"M j, Y" }}</time></div>
         <p>“{{ review.text|truncatewords:28 }}”</p>
         <a href="{% url 'movie_detail' review.movie.pk %}" class="review-movie">For <strong>{{ review.movie.title }}</strong> <span>↗</span></a>
+        {% if review.author %}<span class="review-author">By {{ review.author.get_full_name|default:review.author.email }}</span>{% endif %}
       </article>
     {% endfor %}</div>
   {% else %}
