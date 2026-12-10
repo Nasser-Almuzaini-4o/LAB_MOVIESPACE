@@ -7,7 +7,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from main.decorators import staff_required
+from accounts.decorators import staff_required
+from accounts.models import Bookmark
 
 from .forms import EditMovieForm, MovieForm, ReviewForm
 from .models import Movie, MovieCategory, MovieImage, Review
@@ -81,6 +82,9 @@ def movie_detail(request, pk):
         ),
         pk=pk,
     )
+    is_bookmarked = request.user.is_authenticated and Bookmark.objects.filter(
+        user=request.user, movie=movie
+    ).exists()
     review_form = ReviewForm(request.POST if request.method == "POST" else None)
     if request.method == "POST":
         if not request.user.is_authenticated:
@@ -99,6 +103,7 @@ def movie_detail(request, pk):
         "movies/movie_detail.html",
         {
             "movie": movie,
+            "is_bookmarked": is_bookmarked,
             "reviews": movie.reviews.select_related("author").all(),
             "review_form": review_form,
         },

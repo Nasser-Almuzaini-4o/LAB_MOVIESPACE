@@ -259,6 +259,7 @@ h1, h2, h3, p { margin-top: 0; }
 .heading-count { margin-left: 4px; color: var(--muted); font-family: "Avenir Next", Avenir, sans-serif; font-size: 12px; font-weight: 400; }
 .review-layout { display: grid; grid-template-columns: 1.4fr .8fr; align-items: start; gap: 18px; }
 .review-author { display: block; margin-top: 8px; color: var(--muted); font-size: 10px; }
+.review-author[href]:hover { color: var(--accent); }
 .review-delete-form { margin-top: 9px; }
 .review-delete-button { padding: 3px 0; border: 0; background: transparent; color: var(--danger); cursor: pointer; font-size: 10px; }
 .review-delete-button:hover { text-decoration: underline; }
@@ -322,6 +323,27 @@ input[type="file"].form-control { padding: 8px; color: var(--muted); }
 .profile-copy h1 { margin-top: 8px; }
 .profile-copy > p { max-width: 650px; margin: 0 0 15px; color: var(--text-secondary); font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.8; }
 .profile-count { color: var(--muted); font-size: 10px; }
+.account-profile { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: 34px; padding: 28px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.account-avatar { display: grid; width: 160px; height: 160px; place-items: center; overflow: hidden; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface-raised); color: var(--accent); font-family: Georgia, "Times New Roman", serif; font-size: 58px; }
+.account-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.account-profile-copy h1 { margin: 8px 0 12px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(32px, 4vw, 48px); font-weight: 400; letter-spacing: -1px; line-height: 1.15; }
+.account-profile-copy > p { max-width: 650px; color: var(--text-secondary); font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.8; }
+.imdb-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; }
+.imdb-link > span { padding: 1px 5px 2px; border-radius: 4px; background: #f5c518; color: #111; font-size: 15px; font-weight: 800; letter-spacing: -.7px; }
+.imdb-link small { color: var(--text-secondary); font-size: 10px; }
+.imdb-link:hover small { color: var(--accent); }
+.profile-content-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 38px; }
+.profile-content-grid-visitor { grid-template-columns: 1fr; }
+.profile-content-grid .section-block { min-width: 0; margin-top: 0; }
+.profile-review-scroller,
+.profile-favorite-scroller { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 48%); gap: 12px; overflow-x: auto; overscroll-behavior-inline: contain; padding: 2px 2px 12px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.profile-review-card { min-height: 190px; scroll-snap-align: start; }
+.profile-favorite-scroller { grid-auto-columns: minmax(160px, 46%); }
+.profile-bookmark-card { scroll-snap-align: start; }
+.bookmark-form { margin: 18px 0 20px; }
+.bookmark-card { min-width: 0; }
+.bookmark-action { width: 100%; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 10px; transition: border-color 150ms ease, color 150ms ease, background 150ms ease; }
+.bookmark-action:hover { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); color: var(--danger); }
 .actor-edit-form { grid-template-columns: 1fr; }
 .confirm-wrap { display: grid; min-height: 64vh; place-items: center; }
 .confirm-card { width: min(480px, 100%); padding: 34px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); text-align: center; }
@@ -365,6 +387,7 @@ input[type="file"].form-control { padding: 8px; color: var(--muted); }
   .filter-actions { grid-column: 2; }
   .movie-detail { gap: 28px; }
   .review-layout { grid-template-columns: 1fr; }
+  .profile-content-grid { grid-template-columns: 1fr; gap: 24px; }
 }
 
 @media (max-width: 580px) {
@@ -449,6 +472,11 @@ input[type="file"].form-control { padding: 8px; color: var(--muted); }
   .actor-profile { grid-template-columns: 1fr; justify-items: center; gap: 17px; padding: 21px 16px; text-align: center; }
   .profile-avatar { width: 145px; height: 145px; font-size: 54px; }
   .profile-copy > p { font-size: 13px; }
+  .account-profile { grid-template-columns: 1fr; justify-items: center; gap: 18px; padding: 22px 17px; text-align: center; }
+  .account-avatar { width: 132px; height: 132px; font-size: 48px; }
+  .account-profile-copy > p { font-size: 13px; }
+  .profile-review-scroller { grid-auto-columns: 78%; }
+  .profile-favorite-scroller { grid-auto-columns: 62%; }
   .confirm-card { padding: 26px 17px; }
   .confirm-actions { flex-direction: column; }
   .confirm-actions .button { width: 100%; }

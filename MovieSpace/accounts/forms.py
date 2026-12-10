@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
@@ -5,6 +7,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+
+from .models import Profile
 
 
 class RegistrationForm(forms.Form):
@@ -33,6 +37,21 @@ class RegistrationForm(forms.Form):
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
+    about = forms.CharField(
+        label="About you",
+        required=False,
+        widget=forms.Textarea(
+            attrs={"rows": 4, "placeholder": "Tell the community about yourself."}
+        ),
+    )
+    imdb_url = forms.URLField(
+        label="IMDb profile link",
+        required=False,
+        widget=forms.URLInput(
+            attrs={"placeholder": "https://www.imdb.com/user/...", "autocomplete": "url"}
+        ),
+    )
+    avatar = forms.ImageField(label="Profile photo", required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -47,6 +66,9 @@ class RegistrationForm(forms.Form):
         ).exists():
             raise ValidationError("An account with this email already exists.")
         return email
+
+    def clean_imdb_url(self):
+        return validate_imdb_url(self.cleaned_data["imdb_url"])
 
     def clean(self):
         cleaned_data = super().clean()
@@ -68,16 +90,59 @@ class RegistrationForm(forms.Form):
                 self.add_error("password", error)
         return cleaned_data
 
-    def save(self):
+    def save(self, *, files=None):
         user_model = get_user_model()
         email = self.cleaned_data["email"]
-        return user_model.objects.create_user(
+        user = user_model.objects.create_user(
             username=email,
             email=email,
             first_name=self.cleaned_data["first_name"].strip(),
             last_name=self.cleaned_data["last_name"].strip(),
             password=self.cleaned_data["password"],
         )
+        profile = user.profile
+        profile.about = self.cleaned_data["about"].strip()
+        profile.imdb_url = self.cleaned_data["imdb_url"].strip()
+        avatar = (files or {}).get("avatar")
+        if avatar:
+            profile.avatar = avatar
+        profile.save()
+        return user
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["about", "imdb_url", "avatar"]
+        widgets = {
+            "about": forms.Textarea(
+                attrs={"rows": 5, "placeholder": "Tell the community about yourself."}
+            ),
+            "imdb_url": forms.URLInput(
+                attrs={
+                    "placeholder": "https://www.imdb.com/user/...",
+                    "autocomplete": "url",
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
+        self.fields["avatar"].required = False
+
+    def clean_imdb_url(self):
+        return validate_imdb_url(self.cleaned_data["imdb_url"])
+
+
+def validate_imdb_url(url):
+    if not url:
+        return url
+    host = urlsplit(url).hostname
+    if not host or not (host == "imdb.com" or host.endswith(".imdb.com")):
+        raise ValidationError("Enter a valid IMDb profile URL.")
+    return url
 
 
 class EmailAuthenticationForm(AuthenticationForm):

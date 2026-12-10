@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "actors.apps.ActorsConfig",
     "movies.apps.MoviesConfig",
     "main.apps.MainConfig",
+    "accounts.apps.AccountsConfig",
 ]
 
 # Middleware that processes requests and responses.
@@ -87,7 +88,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 AUTHENTICATION_BACKENDS = [
-    "main.backends.EmailOrUsernameModelBackend",
+    "accounts.backends.EmailOrUsernameModelBackend",
 ]
 
 # Database

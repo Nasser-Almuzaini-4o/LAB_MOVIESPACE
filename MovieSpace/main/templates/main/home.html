@@ -55,7 +55,7 @@
         <div class="review-card-top"><span class="score-pill">{{ review.score }}<small> / 5</small></span><time>{{ review.created_at|date:"M j, Y" }}</time></div>
         <p>“{{ review.text|truncatewords:28 }}”</p>
         <a href="{% url 'movie_detail' review.movie.pk %}" class="review-movie">For <strong>{{ review.movie.title }}</strong> <span>↗</span></a>
-        {% if review.author %}<span class="review-author">By {{ review.author.get_full_name|default:review.author.email }}</span>{% endif %}
+        {% if review.author %}<a class="review-author" href="{% url 'profile_detail' review.author.pk %}">By {{ review.author.get_full_name|default:"MovieSpace member" }}</a>{% endif %}
       </article>
     {% endfor %}</div>
   {% else %}

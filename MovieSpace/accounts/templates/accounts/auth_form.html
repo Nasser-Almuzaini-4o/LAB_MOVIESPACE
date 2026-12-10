@@ -3,7 +3,7 @@
 {% block content %}
 <section class="form-page auth-form-page">
   <div class="form-intro"><span class="eyebrow">MOVIESPACE ACCOUNT</span><h1>{{ page_title }}<span class="headline-period">.</span></h1><p>Join the conversation and keep your reviews connected to you.</p></div>
-  <form class="form-panel edit-form auth-form-panel" method="post">
+  <form class="form-panel edit-form auth-form-panel" method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
     {% if form.non_field_errors %}<div class="form-errors field-wide">{{ form.non_field_errors }}</div>{% endif %}
