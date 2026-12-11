@@ -1,4 +1,5 @@
 {% extends "main/base.html" %}
+{% load role_permissions %}
 {% load static %}
 {% block title %}MovieSpace — discover your next favorite{% endblock %}
 {% block content %}
@@ -34,7 +35,7 @@
   {% if movies %}
     <div class="movie-grid">{% for movie in movies %}{% include "movies/partials/movie_card.html" with movie=movie %}{% endfor %}</div>
   {% else %}
-    <div class="empty-state"><span class="empty-index">01</span><h3>Your collection starts here</h3><p>No movies have been added yet. Add the first one and make this space yours.</p>{% if user.is_staff or user.is_superuser %}<a class="button button-primary" href="{% url 'movie_create' %}">Add your first movie</a>{% endif %}</div>
+    <div class="empty-state"><span class="empty-index">01</span><h3>Your collection starts here</h3><p>No movies have been added yet. Add the first one and make this space yours.</p>{% if user|can_manage:"movies.add_movie" %}<a class="button button-primary" href="{% url 'movie_create' %}">Add your first movie</a>{% endif %}</div>
   {% endif %}
 </section>
 
@@ -43,7 +44,7 @@
   {% if actors %}
     <div class="actor-grid">{% for actor in actors %}{% include "actors/partials/actor_card.html" with actor=actor %}{% endfor %}</div>
   {% else %}
-    <div class="empty-inline"><span class="empty-index">02</span><p>No actors yet. Add your favorites to start building the cast.</p>{% if user.is_staff or user.is_superuser %}<a href="{% url 'actor_create' %}">Add an actor →</a>{% endif %}</div>
+    <div class="empty-inline"><span class="empty-index">02</span><p>No actors yet. Add your favorites to start building the cast.</p>{% if user|can_manage:"actors.add_actor" %}<a href="{% url 'actor_create' %}">Add an actor →</a>{% endif %}</div>
   {% endif %}
 </section>
 

@@ -1,9 +1,10 @@
 {% extends "main/base.html" %}
+{% load role_permissions %}
 {% block title %}All movies — MovieSpace{% endblock %}
 {% block content %}
 <header class="page-heading">
   <div><span class="eyebrow">THE COLLECTION</span><h1>All movies<span class="headline-period">.</span></h1><p>Browse, search, and find the right story for tonight.</p></div>
-  {% if user.is_staff or user.is_superuser %}<a class="button button-primary" href="{% url 'movie_create' %}">＋ Add movie</a>{% endif %}
+  {% if user|can_manage:"movies.add_movie" %}<a class="button button-primary" href="{% url 'movie_create' %}">＋ Add movie</a>{% endif %}
 </header>
 <form class="filter-panel" method="get" action="{% url 'movie_list' %}">
   <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Search movie titles..." aria-label="Search movie titles"></label>
@@ -25,6 +26,6 @@
   <div class="movie-grid">{% for movie in movies %}{% include "movies/partials/movie_card.html" with movie=movie %}{% endfor %}</div>
   {% include "main/partials/pagination.html" %}
 {% else %}
-  <div class="empty-state compact-empty"><span class="empty-icon">⌕</span><h3>No movies found</h3><p>Try a different title or adjust your filters.</p>{% if query or selected_categories or selected_age_rating or selected_sort != "newest" %}<a class="button button-secondary" href="{% url 'movie_list' %}">Clear filters</a>{% elif user.is_staff or user.is_superuser %}<a class="button button-primary" href="{% url 'movie_create' %}">Add the first movie</a>{% endif %}</div>
+  <div class="empty-state compact-empty"><span class="empty-icon">⌕</span><h3>No movies found</h3><p>Try a different title or adjust your filters.</p>{% if query or selected_categories or selected_age_rating or selected_sort != "newest" %}<a class="button button-secondary" href="{% url 'movie_list' %}">Clear filters</a>{% elif user|can_manage:"movies.add_movie" %}<a class="button button-primary" href="{% url 'movie_create' %}">Add the first movie</a>{% endif %}</div>
 {% endif %}
 {% endblock %}

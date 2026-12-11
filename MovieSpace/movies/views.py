@@ -110,7 +110,7 @@ def movie_detail(request, pk):
     )
 
 
-@staff_required
+@staff_required("movies.add_movie")
 def movie_create(request):
     form = MovieForm(
         request.POST if request.method == "POST" else None,
@@ -127,7 +127,7 @@ def movie_create(request):
     )
 
 
-@staff_required
+@staff_required("movies.change_movie")
 def movie_update(request, pk):
     movie = get_object_or_404(Movie, pk=pk)
     form = EditMovieForm(
@@ -157,7 +157,7 @@ def movie_update(request, pk):
     )
 
 
-@staff_required
+@staff_required("movies.delete_movie")
 def movie_delete(request, pk):
     movie = get_object_or_404(Movie, pk=pk)
     if request.method == "POST":
@@ -178,7 +178,7 @@ def movie_delete(request, pk):
 
 
 @require_POST
-@staff_required
+@staff_required("movies.delete_review")
 def review_delete(request, review_pk):
     review = get_object_or_404(Review.objects.select_related("movie"), pk=review_pk)
     movie = review.movie
@@ -188,7 +188,7 @@ def review_delete(request, review_pk):
 
 
 @require_POST
-@staff_required
+@staff_required("movies.change_movie")
 def gallery_image_delete(request, movie_pk, image_pk):
     movie = get_object_or_404(Movie, pk=movie_pk)
     image = get_object_or_404(MovieImage, pk=image_pk, movie=movie)
